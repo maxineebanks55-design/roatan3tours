@@ -15,12 +15,12 @@ import { defaultHomeContent, getHomeContent } from "../lib/homeContent";
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-};
+} as const;
 
 const staggerContainer = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.15 } },
-};
+} as const;
 
 // --- Helpers ---
 function benefitIcon(icon: HomeBenefitIcon) {
@@ -484,7 +484,101 @@ export function HomePage() {
         </section>
 
         {/* =========================================
-            8. FINAL CTA (The Ultimate Hook)
+            8. TEAM (Trust & Human Connection)
+        ========================================== */}
+       {/* =========================================
+            8. TEAM (Trust & Human Connection)
+        ========================================== */}
+        <section className="relative mx-auto max-w-7xl px-6 py-20 sm:py-28 overflow-hidden">
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+            
+            {/* --- LADO IZQUIERDO: Texto y Cita --- */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+              className="flex flex-col space-y-8"
+            >
+              {/* Etiqueta (Badge) */}
+              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-orange-600 ring-1 ring-inset ring-orange-500/20 shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-400 opacity-75"></span>
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500"></span>
+                </span>
+                {homeContent.team.eyebrow}
+              </div>
+
+              {/* Título Principal */}
+              <h3 className="text-4xl font-black leading-[1.1] tracking-tight text-slate-900 md:text-5xl lg:text-6xl">
+                {homeContent.team.title_prefix}{" "}
+                <span className="relative inline-block text-orange-500">
+                  {homeContent.team.title_highlight}
+                  <span className="absolute bottom-1 left-0 -z-10 h-3 w-full bg-orange-100 opacity-70"></span>
+                </span>
+              </h3>
+
+              {/* Descripción */}
+              <p className="text-lg leading-relaxed text-slate-600">
+                {homeContent.team.description}
+              </p>
+
+              {/* Cita Destacada (Blockquote) */}
+              <blockquote className="relative mt-4 rounded-3xl bg-slate-50 p-8 ring-1 ring-inset ring-slate-100 sm:p-10">
+                <Quote 
+                  className="absolute left-6 top-6 h-16 w-16 -rotate-12 text-slate-200/50" 
+                  strokeWidth={1}
+                />
+                <div className="relative z-10">
+                  <p className="text-lg font-medium italic leading-relaxed text-slate-800">
+                    "{homeContent.team.quote}"
+                  </p>
+                  <footer className="mt-6 flex items-center gap-4 border-t border-slate-200 pt-5">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-100 text-lg font-black text-orange-600">
+                      {homeContent.team.quote_author.charAt(0)}
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-bold text-slate-900">
+                        {homeContent.team.quote_author}
+                      </span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Equipo Local
+                      </span>
+                    </div>
+                  </footer>
+                </div>
+              </blockquote>
+            </motion.div>
+
+            {/* --- LADO DERECHO: Imagen Editorial --- */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
+              className="relative mx-auto w-full max-w-md lg:max-w-none"
+            >
+              {/* Decoración de fondo (Sombra desplazada) */}
+              <div className="absolute -bottom-6 -right-6 h-full w-full rounded-[2.5rem] bg-orange-100 transition-transform duration-500 hover:translate-x-2 hover:translate-y-2 hidden sm:block" />
+              
+              {/* Contenedor de la Imagen */}
+              <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] shadow-2xl ring-1 ring-black/5 bg-slate-100">
+                <img
+                  src={homeContent.team.image_url}
+                  alt="Equipo local"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+                
+                {/* Degradado para dar profundidad a la imagen */}
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+              </div>
+            </motion.div>
+
+          </div>
+        </section>
+        {/* =========================================
+            9. FINAL CTA (The Ultimate Hook)
         ========================================== */}
         <section className="bg-white px-4 py-32">
           <div className="mx-auto max-w-7xl">

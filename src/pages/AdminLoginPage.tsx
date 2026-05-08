@@ -26,9 +26,7 @@ export function AdminLoginPage() {
   return (
     <section className="mx-auto mt-16 max-w-md rounded-3xl border border-white/60 bg-white/70 p-8 shadow-sm backdrop-blur-xl">
       <h1 className="text-2xl font-bold">Login Administrativo</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Validación directa contra Supabase en texto plano para esta fase.
-      </p>
+      
       <form onSubmit={handleSubmit} className="mt-6 space-y-3">
         <input
           value={user}

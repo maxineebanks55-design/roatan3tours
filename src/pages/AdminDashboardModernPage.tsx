@@ -50,7 +50,13 @@ import type {
   Tour,
 } from "../types";
 
-type TabKey = "tours" | "experiencias" | "servicios" | "home" | "about" | "configuracion";
+type TabKey =
+  | "tours"
+  | "experiencias"
+  | "servicios"
+  | "home"
+  | "about"
+  | "configuracion";
 
 type EntityType = "tours" | "experiencias" | "servicios";
 
@@ -201,14 +207,23 @@ export function AdminDashboardModernPage() {
       getConfig(),
       getAboutContent(),
     ])
-      .then(([tourRows, experienceRows, serviceRows, homeRows, configRow, aboutRow]) => {
-        setTours(tourRows);
-        setExperiences(experienceRows);
-        setServices(serviceRows);
-        setHomeContent(homeRows);
-        setConfig(configRow);
-        setAboutContent(aboutRow);
-      })
+      .then(
+        ([
+          tourRows,
+          experienceRows,
+          serviceRows,
+          homeRows,
+          configRow,
+          aboutRow,
+        ]) => {
+          setTours(tourRows);
+          setExperiences(experienceRows);
+          setServices(serviceRows);
+          setHomeContent(homeRows);
+          setConfig(configRow);
+          setAboutContent(aboutRow);
+        },
+      )
       .catch((error) => {
         const message = String(
           (error as { message?: string })?.message ?? "",

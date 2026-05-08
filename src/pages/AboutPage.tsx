@@ -11,7 +11,7 @@ const containerVariants = {
     transition: { staggerChildren: 0.15 },
   },
   exit: { opacity: 0, x: -16, transition: { duration: 0.2 } },
-};
+} as const;
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -20,7 +20,7 @@ const itemVariants = {
     y: 0,
     transition: { type: "spring", stiffness: 300, damping: 24 },
   },
-};
+} as const;
 
 export function AboutPage() {
   const [about, setAbout] = useState<AboutContent>(defaultAboutContent);

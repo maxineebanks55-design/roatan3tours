@@ -1,21 +1,27 @@
 const APP_NAME = "Roatan 3S Tours";
 
-function doGet() {
-  return jsonResponse({
-    ok: true,
-    message: "Webhook activo.",
-    app: APP_NAME,
-    timestamp: new Date().toISOString(),
-  });
+function doGet(e) {
+  return handleRequest(e, "GET");
 }
 
 function doPost(e) {
+  return handleRequest(e, "POST");
+}
+
+function handleRequest(e, method) {
   try {
-    const payload = JSON.parse(
-      (e && e.postData && e.postData.contents) || "{}",
-    );
+    const payload = parsePayload(e, method);
 
     Logger.log("Payload recibido: " + JSON.stringify(payload));
+
+    if (method === "GET" && !payload.transactionId && !payload.customerEmail) {
+      return jsonResponse({
+        ok: true,
+        message: "Webhook activo.",
+        app: APP_NAME,
+        timestamp: new Date().toISOString(),
+      });
+    }
 
     const transactionId = payload.transactionId || "N/A";
     const amount = Number(payload.amount || 0).toFixed(2);
@@ -34,12 +40,12 @@ function doPost(e) {
     Logger.log("customerEmail: " + customerEmail);
     Logger.log("adminEmail: " + adminEmail);
 
-    if (!customerEmail || !adminEmail) {
-      Logger.log("Error: Faltan customerEmail o adminEmail");
+    if (!customerEmail && !adminEmail) {
+      Logger.log("Error: No hay correos destino en el payload");
       return jsonResponse({
         ok: false,
         message:
-          "Faltan customerEmail o adminEmail en el payload. CE: " +
+          "Faltan correos destino en el payload. CE: " +
           customerEmail +
           " | AE: " +
           adminEmail,
@@ -88,31 +94,35 @@ function doPost(e) {
       </div>
     `;
 
-    MailApp.sendEmail({
-      to: customerEmail,
-      subject: customerSubject,
-      htmlBody: customerBodyHtml,
-      body: `Reserva confirmada.\nCódigo de reserva: ${reservationCode}\nTransacción: ${transactionId}\nCliente: ${customerName || customerEmail}\nDocumento: ${customerDni || "N/A"}\nFecha de reserva: ${reservationDate || "N/A"}\nAsistentes: ${attendees}\nFecha de pago: ${paidAt}\nSubtotal: ${subtotal} ${currency}\nTotal: ${amount} ${currency}\n\n${itemsText}`,
-      name: APP_NAME,
-    });
+    if (customerEmail) {
+      MailApp.sendEmail({
+        to: customerEmail,
+        subject: customerSubject,
+        htmlBody: customerBodyHtml,
+        body: `Reserva confirmada.\nCódigo de reserva: ${reservationCode}\nTransacción: ${transactionId}\nCliente: ${customerName || customerEmail}\nDocumento: ${customerDni || "N/A"}\nFecha de reserva: ${reservationDate || "N/A"}\nAsistentes: ${attendees}\nFecha de pago: ${paidAt}\nSubtotal: ${subtotal} ${currency}\nTotal: ${amount} ${currency}\n\n${itemsText}`,
+        name: APP_NAME,
+      });
+      Logger.log("Correo al cliente enviado a: " + customerEmail);
+    }
 
-    Logger.log("Correo al cliente enviado a: " + customerEmail);
-
-    MailApp.sendEmail({
-      to: adminEmail,
-      subject: adminSubject,
-      htmlBody: adminBodyHtml,
-      body: `Nueva reserva.\nCódigo de reserva: ${reservationCode}\nID transacción: ${transactionId}\nNombre: ${customerName || "N/A"}\nCliente: ${customerEmail}\nDocumento: ${customerDni || "N/A"}\nFecha de reserva: ${reservationDate || "N/A"}\nAsistentes: ${attendees}\nFecha de pago: ${paidAt}\nSubtotal: ${subtotal} ${currency}\nTotal: ${amount} ${currency}\n\n${itemsText}`,
-      name: APP_NAME,
-    });
-
-    Logger.log("Correo al admin enviado a: " + adminEmail);
+    if (adminEmail) {
+      MailApp.sendEmail({
+        to: adminEmail,
+        subject: adminSubject,
+        htmlBody: adminBodyHtml,
+        body: `Nueva reserva.\nCódigo de reserva: ${reservationCode}\nID transacción: ${transactionId}\nNombre: ${customerName || "N/A"}\nCliente: ${customerEmail}\nDocumento: ${customerDni || "N/A"}\nFecha de reserva: ${reservationDate || "N/A"}\nAsistentes: ${attendees}\nFecha de pago: ${paidAt}\nSubtotal: ${subtotal} ${currency}\nTotal: ${amount} ${currency}\n\n${itemsText}`,
+        name: APP_NAME,
+      });
+      Logger.log("Correo al admin enviado a: " + adminEmail);
+    }
 
     return jsonResponse({
       ok: true,
       message: "Recibos enviados correctamente.",
       transactionId: transactionId,
       reservationCode: reservationCode,
+      sentCustomer: Boolean(customerEmail),
+      sentAdmin: Boolean(adminEmail),
     });
   } catch (error) {
     Logger.log("Error en doPost: " + String(error));
@@ -123,6 +133,33 @@ function doPost(e) {
       error: String(error),
     });
   }
+}
+
+function parsePayload(e, method) {
+  if (method === "POST") {
+    const raw = (e && e.postData && e.postData.contents) || "{}";
+    return JSON.parse(raw);
+  }
+
+  const params = (e && e.parameter) || {};
+  if (params.payload) {
+    return JSON.parse(params.payload);
+  }
+
+  return {
+    transactionId: params.transactionId,
+    amount: params.amount,
+    currency: params.currency,
+    customerEmail: params.customerEmail,
+    adminEmail: params.adminEmail,
+    customerName: params.customerName,
+    customerDni: params.customerDni,
+    reservationDate: params.reservationDate,
+    attendees: params.attendees,
+    subtotal: params.subtotal,
+    paidAt: params.paidAt,
+    items: params.items ? JSON.parse(params.items) : [],
+  };
 }
 
 function generateReservationCode(transactionId) {

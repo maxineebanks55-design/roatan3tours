@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { CartFloatButton } from "../components/CartFloatButton";
 import { Header } from "../components/Header";
 import { SocialFloatButtons } from "../components/SocialFloatButtons";
 import { getConfig } from "../lib/cms";
@@ -47,6 +48,7 @@ export function MainLayout() {
       >
         <Outlet />
       </main>
+      <CartFloatButton />
       <SocialFloatButtons />
     </div>
   );

@@ -9,6 +9,7 @@ import { AgencyPage } from "./pages/AgencyPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { ExperiencesPage } from "./pages/ExperiencesPage";
 import { HomePage } from "./pages/HomePage";
+import { ServiceDetailPage } from "./pages/ServiceDetailPage";
 
 function AnimatedRouter() {
   const location = useLocation();
@@ -22,6 +23,7 @@ function AnimatedRouter() {
           <Route path="/experiencias" element={<ExperiencesPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/servicios/:id" element={<ServiceDetailPage />} />
           <Route path="/adminpanel/login" element={<AdminLoginPage />} />
           <Route
             path="/adminpanel"

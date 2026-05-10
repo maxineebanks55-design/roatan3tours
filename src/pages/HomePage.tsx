@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { 
-  ChevronRight, Star, ShieldCheck, MapPin, 
-  Clock, ArrowRight, Zap, Loader2, Quote, CheckCircle2 
+import {
+  ChevronRight,
+  Star,
+  ShieldCheck,
+  MapPin,
+  Clock,
+  ArrowRight,
+  Zap,
+  Loader2,
+  Quote,
+  CheckCircle2,
 } from "lucide-react";
 
 import { listTours } from "../lib/cms";
@@ -25,20 +33,43 @@ const staggerContainer = {
 // --- Helpers ---
 function benefitIcon(icon: HomeBenefitIcon) {
   if (icon === "zap") return <Zap className="text-orange-500" size={28} />;
-  if (icon === "shield") return <ShieldCheck className="text-blue-500" size={28} />;
+  if (icon === "shield")
+    return <ShieldCheck className="text-blue-500" size={28} />;
   return <Star className="text-emerald-500" size={28} />;
 }
 
-function SmartLink({ target, className, children }: { target: string; className: string; children: React.ReactNode }) {
+function SmartLink({
+  target,
+  className,
+  children,
+}: {
+  target: string;
+  className: string;
+  children: React.ReactNode;
+}) {
   if (target.startsWith("/") && !target.startsWith("//")) {
-    return <Link to={target} className={className}>{children}</Link>;
+    return (
+      <Link to={target} className={className}>
+        {children}
+      </Link>
+    );
   }
-  return <a href={target} className={className} target={target.startsWith("http") ? "_blank" : "_self"} rel="noreferrer">{children}</a>;
+  return (
+    <a
+      href={target}
+      className={className}
+      target={target.startsWith("http") ? "_blank" : "_self"}
+      rel="noreferrer"
+    >
+      {children}
+    </a>
+  );
 }
 
 export function HomePage() {
   const [tours, setTours] = useState<Tour[]>([]);
-  const [homeContent, setHomeContent] = useState<HomeContent>(defaultHomeContent);
+  const [homeContent, setHomeContent] =
+    useState<HomeContent>(defaultHomeContent);
   const [isLoading, setIsLoading] = useState(true);
   const { addItem } = useCart();
 
@@ -136,7 +167,10 @@ export function HomePage() {
                 className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-orange-500 px-8 py-4 text-lg font-bold text-white shadow-[0_0_40px_-10px_rgba(249,115,22,0.5)] transition-all hover:bg-orange-600 hover:shadow-[0_0_60px_-15px_rgba(249,115,22,0.6)] active:scale-95 sm:w-auto"
               >
                 {homeContent.hero.primary_cta_label}
-                <ArrowRight className="transition-transform group-hover:translate-x-1" size={20} />
+                <ArrowRight
+                  className="transition-transform group-hover:translate-x-1"
+                  size={20}
+                />
               </SmartLink>
 
               <SmartLink
@@ -161,7 +195,11 @@ export function HomePage() {
             <div className="flex h-10 w-6 justify-center rounded-full border-2 border-white/20 p-1">
               <motion.div
                 animate={{ y: [0, 12, 0], opacity: [1, 0.5, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 2,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="h-2 w-1.5 rounded-full bg-white/60"
               />
             </div>
@@ -172,7 +210,7 @@ export function HomePage() {
             2. BENEFITS (Social Proof & Trust)
         ========================================== */}
         <section className="relative z-20 mx-auto -mt-16 max-w-7xl px-4 sm:px-6">
-          <motion.div 
+          <motion.div
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
@@ -189,8 +227,12 @@ export function HomePage() {
                 <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 text-slate-900 shadow-inner group-hover:scale-110 transition-transform duration-500">
                   {benefitIcon(feature.icon)}
                 </div>
-                <h3 className="mb-3 text-xl font-bold text-slate-900">{feature.title}</h3>
-                <p className="text-sm leading-relaxed text-slate-500">{feature.description}</p>
+                <h3 className="mb-3 text-xl font-bold text-slate-900">
+                  {feature.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-500">
+                  {feature.description}
+                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -200,7 +242,7 @@ export function HomePage() {
             3. HOW IT WORKS (Steps)
         ========================================== */}
         <section className="mx-auto max-w-7xl px-6 py-24 sm:py-32">
-          <motion.div 
+          <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
@@ -230,8 +272,12 @@ export function HomePage() {
                     {item.step}
                   </span>
                 </div>
-                <h4 className="mb-3 text-2xl font-bold text-slate-900">{item.title}</h4>
-                <p className="text-slate-600 leading-relaxed">{item.description}</p>
+                <h4 className="mb-3 text-2xl font-bold text-slate-900">
+                  {item.title}
+                </h4>
+                <p className="text-slate-600 leading-relaxed">
+                  {item.description}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -241,7 +287,7 @@ export function HomePage() {
             4. TOURS SHOWCASE (E-commerce Grid)
         ========================================== */}
         <section id="tours" className="mx-auto max-w-7xl px-6 py-12">
-          <motion.div 
+          <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
@@ -318,7 +364,14 @@ export function HomePage() {
 
                     <button
                       type="button"
-                      onClick={() => addItem({ id: tour.id, title: tour.title, price: tour.price, kind: "tour" })}
+                      onClick={() =>
+                        addItem({
+                          id: tour.id,
+                          title: tour.title,
+                          price: tour.price,
+                          kind: "tour",
+                        })
+                      }
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3.5 text-sm font-bold text-white transition-all hover:bg-orange-500 active:scale-95 focus:ring-4 focus:ring-orange-500/20"
                     >
                       Reservar Ahora <ChevronRight size={18} />
@@ -329,7 +382,9 @@ export function HomePage() {
             </motion.div>
           ) : (
             <div className="flex h-64 items-center justify-center rounded-[2rem] border-2 border-dashed border-slate-200 bg-slate-50">
-              <p className="text-slate-500 font-medium">No hay tours disponibles en este momento.</p>
+              <p className="text-slate-500 font-medium">
+                No hay tours disponibles en este momento.
+              </p>
             </div>
           )}
         </section>
@@ -341,7 +396,7 @@ export function HomePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="overflow-hidden rounded-[3rem] bg-slate-900 text-white shadow-2xl">
               <div className="grid md:grid-cols-2 items-center gap-12 p-10 md:p-16 lg:p-20">
-                <motion.div 
+                <motion.div
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true, margin: "-100px" }}
@@ -350,7 +405,9 @@ export function HomePage() {
                 >
                   <h2 className="text-4xl font-black leading-tight md:text-5xl lg:text-6xl">
                     {homeContent.differentiators.title_prefix}{" "}
-                    <span className="text-orange-500">{homeContent.differentiators.title_highlight}</span>
+                    <span className="text-orange-500">
+                      {homeContent.differentiators.title_highlight}
+                    </span>
                   </h2>
                   <div className="space-y-8">
                     {homeContent.differentiators.items.map((item, i) => (
@@ -360,22 +417,34 @@ export function HomePage() {
                         </div>
                         <div>
                           <h4 className="text-xl font-bold">{item.title}</h4>
-                          <p className="mt-2 text-slate-400 leading-relaxed">{item.description}</p>
+                          <p className="mt-2 text-slate-400 leading-relaxed">
+                            {item.description}
+                          </p>
                         </div>
                       </div>
                     ))}
                   </div>
                 </motion.div>
-                
-                <motion.div 
+
+                <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6 }}
                   className="grid grid-cols-2 gap-4 md:gap-6"
                 >
-                  <img src={homeContent.differentiators.image_one_url} alt="Experiencia 1" className="h-full min-h-[250px] w-full rounded-[2rem] object-cover shadow-2xl" loading="lazy" />
-                  <img src={homeContent.differentiators.image_two_url} alt="Experiencia 2" className="mt-12 h-full min-h-[250px] w-full rounded-[2rem] object-cover shadow-2xl" loading="lazy" />
+                  <img
+                    src={homeContent.differentiators.image_one_url}
+                    alt="Experiencia 1"
+                    className="h-full min-h-[250px] w-full rounded-[2rem] object-cover shadow-2xl"
+                    loading="lazy"
+                  />
+                  <img
+                    src={homeContent.differentiators.image_two_url}
+                    alt="Experiencia 2"
+                    className="mt-12 h-full min-h-[250px] w-full rounded-[2rem] object-cover shadow-2xl"
+                    loading="lazy"
+                  />
                 </motion.div>
               </div>
             </div>
@@ -386,7 +455,7 @@ export function HomePage() {
             6. CATEGORIES (Visual Grids)
         ========================================== */}
         <section className="mx-auto max-w-7xl px-6 py-24">
-          <motion.div 
+          <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
@@ -401,7 +470,7 @@ export function HomePage() {
             </h3>
           </motion.div>
 
-          <motion.div 
+          <motion.div
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
@@ -421,12 +490,14 @@ export function HomePage() {
                   loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-70" />
-                
+
                 <div className="absolute bottom-0 left-0 w-full p-8 transition-transform duration-300 group-hover:-translate-y-2">
                   <span className="mb-2 inline-block rounded-full bg-orange-500/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     {cat.count_label}
                   </span>
-                  <h4 className="text-2xl font-black text-white">{cat.title}</h4>
+                  <h4 className="text-2xl font-black text-white">
+                    {cat.title}
+                  </h4>
                 </div>
               </motion.div>
             ))}
@@ -437,7 +508,7 @@ export function HomePage() {
             7. SUSTAINABILITY (Impact)
         ========================================== */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
-          <motion.div 
+          <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
@@ -455,19 +526,29 @@ export function HomePage() {
                 </div>
                 <h3 className="text-4xl font-black leading-tight text-white md:text-5xl">
                   {homeContent.sustainability.title_prefix}{" "}
-                  <span className="text-emerald-400">{homeContent.sustainability.title_highlight}</span>
+                  <span className="text-emerald-400">
+                    {homeContent.sustainability.title_highlight}
+                  </span>
                 </h3>
                 <p className="text-lg leading-relaxed text-emerald-100/90">
                   {homeContent.sustainability.description}
                 </p>
                 <div className="flex flex-wrap gap-8 pt-4 border-t border-emerald-800/50">
                   <div>
-                    <p className="text-4xl font-black text-white mb-1">{homeContent.sustainability.stat_one_value}</p>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">{homeContent.sustainability.stat_one_label}</p>
+                    <p className="text-4xl font-black text-white mb-1">
+                      {homeContent.sustainability.stat_one_value}
+                    </p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                      {homeContent.sustainability.stat_one_label}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-4xl font-black text-white mb-1">{homeContent.sustainability.stat_two_value}</p>
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">{homeContent.sustainability.stat_two_label}</p>
+                    <p className="text-4xl font-black text-white mb-1">
+                      {homeContent.sustainability.stat_two_value}
+                    </p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                      {homeContent.sustainability.stat_two_label}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -486,12 +567,11 @@ export function HomePage() {
         {/* =========================================
             8. TEAM (Trust & Human Connection)
         ========================================== */}
-       {/* =========================================
+        {/* =========================================
             8. TEAM (Trust & Human Connection)
         ========================================== */}
         <section className="relative mx-auto max-w-7xl px-6 py-20 sm:py-28 overflow-hidden">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            
             {/* --- LADO IZQUIERDO: Texto y Cita --- */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -525,8 +605,8 @@ export function HomePage() {
 
               {/* Cita Destacada (Blockquote) */}
               <blockquote className="relative mt-4 rounded-3xl bg-slate-50 p-8 ring-1 ring-inset ring-slate-100 sm:p-10">
-                <Quote 
-                  className="absolute left-6 top-6 h-16 w-16 -rotate-12 text-slate-200/50" 
+                <Quote
+                  className="absolute left-6 top-6 h-16 w-16 -rotate-12 text-slate-200/50"
                   strokeWidth={1}
                 />
                 <div className="relative z-10">
@@ -560,7 +640,7 @@ export function HomePage() {
             >
               {/* Decoración de fondo (Sombra desplazada) */}
               <div className="absolute -bottom-6 -right-6 h-full w-full rounded-[2.5rem] bg-orange-100 transition-transform duration-500 hover:translate-x-2 hover:translate-y-2 hidden sm:block" />
-              
+
               {/* Contenedor de la Imagen */}
               <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] shadow-2xl ring-1 ring-black/5 bg-slate-100">
                 <img
@@ -569,12 +649,11 @@ export function HomePage() {
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
                 />
-                
+
                 {/* Degradado para dar profundidad a la imagen */}
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
               </div>
             </motion.div>
-
           </div>
         </section>
         {/* =========================================
@@ -583,7 +662,6 @@ export function HomePage() {
         <section className="bg-white px-4 py-32">
           <div className="mx-auto max-w-7xl">
             <div className="grid gap-6 lg:grid-cols-12">
-              
               {/* Imagen Impacto Visual */}
               <motion.div
                 initial={{ opacity: 0, x: -30 }}
@@ -605,7 +683,9 @@ export function HomePage() {
                   </div>
                   <h3 className="text-4xl font-black leading-tight md:text-5xl">
                     {homeContent.cta.visual_title_prefix} <br />
-                    <span className="text-orange-400">{homeContent.cta.visual_title_highlight}</span>
+                    <span className="text-orange-400">
+                      {homeContent.cta.visual_title_highlight}
+                    </span>
                   </h3>
                 </div>
               </motion.div>
@@ -619,7 +699,7 @@ export function HomePage() {
                 className="relative flex flex-col justify-center overflow-hidden rounded-[3rem] bg-slate-900 p-10 shadow-2xl lg:col-span-5 md:p-14"
               >
                 <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-600/20 blur-3xl" />
-                
+
                 <div className="relative z-10 space-y-8">
                   <div>
                     <span className="mb-3 block text-xs font-black uppercase tracking-[0.2em] text-orange-500">
@@ -627,7 +707,9 @@ export function HomePage() {
                     </span>
                     <h2 className="text-4xl font-bold leading-tight text-white md:text-5xl">
                       {homeContent.cta.title_prefix} <br />
-                      <span className="text-blue-400">{homeContent.cta.title_highlight}</span>
+                      <span className="text-blue-400">
+                        {homeContent.cta.title_highlight}
+                      </span>
                     </h2>
                   </div>
 
@@ -641,7 +723,10 @@ export function HomePage() {
                       className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-orange-500 py-5 text-xl font-black text-white shadow-xl shadow-orange-500/30 transition-all hover:bg-orange-600 hover:shadow-orange-500/50 active:scale-95"
                     >
                       {homeContent.cta.primary_button_label}
-                      <ArrowRight className="transition-transform group-hover:translate-x-1" size={24} />
+                      <ArrowRight
+                        className="transition-transform group-hover:translate-x-1"
+                        size={24}
+                      />
                     </a>
 
                     <a
@@ -660,7 +745,9 @@ export function HomePage() {
                     </div>
                     <p className="text-sm font-medium text-slate-500 leading-tight">
                       {homeContent.cta.guarantee_text} <br />
-                      <span className="text-white">{homeContent.cta.guarantee_highlight}</span>
+                      <span className="text-white">
+                        {homeContent.cta.guarantee_highlight}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -668,7 +755,6 @@ export function HomePage() {
             </div>
           </div>
         </section>
-
       </motion.div>
     </AnimatePresence>
   );

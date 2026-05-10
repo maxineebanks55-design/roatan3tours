@@ -43,7 +43,26 @@ export function CheckoutPage() {
     payerEmail: string,
   ) => {
     const endpoint = config?.receipt_webhook_url?.trim();
-    if (!endpoint) return;
+    const adminEmail = config?.email?.trim();
+
+    if (!endpoint) {
+      console.warn("No webhook endpoint configured");
+      return {
+        ok: false,
+        message: "No hay URL de webhook configurada.",
+      };
+    }
+
+    if (!adminEmail) {
+      console.error(
+        "ADVERTENCIA: No hay correo del admin configurado. Ve al panel admin y configura el email en Configuración.",
+      );
+      return {
+        ok: false,
+        message:
+          "No hay correo del administrador configurado en el panel admin.",
+      };
+    }
 
     const payload = {
       transactionId,
@@ -56,7 +75,7 @@ export function CheckoutPage() {
       customerDni: bookingData.dni,
       reservationDate: bookingData.reservationDate,
       attendees: bookingData.attendees,
-      adminEmail: config?.email ?? "",
+      adminEmail: adminEmail,
       customerPhone: config?.phone ?? "",
       items: items.map((item) => ({
         id: item.id,
@@ -68,18 +87,36 @@ export function CheckoutPage() {
       })),
     };
 
+    console.log("📤 Enviando webhook con adminEmail:", adminEmail);
+
     try {
-      await fetch(endpoint, {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
       });
-    } catch {
-      setPaymentMessage(
-        "Pago recibido, pero no se pudo notificar por correo. Revisa la URL del Apps Script.",
-      );
+      const data = await response.json();
+      console.log("✅ Webhook response:", data);
+      if (!data.ok) {
+        console.error("❌ Webhook error:", data.message);
+        return {
+          ok: false,
+          message: data.message || "El webhook respondió con error.",
+        };
+      }
+      return {
+        ok: true,
+        message: data.message || "Recibos enviados correctamente.",
+      };
+    } catch (err) {
+      console.error("Webhook fetch error:", err);
+      return {
+        ok: false,
+        message:
+          "No se pudo notificar por correo. Revisa la URL y el deployment del Apps Script.",
+      };
     }
   };
 
@@ -334,60 +371,78 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          {config?.payments_enabled ? (
-            paypalClientId ? (
-              items.length > 0 ? (
+          {config?.payments_enabled && paypalClientId ? (
+            <PayPalScriptProvider
+              options={{
+                clientId: paypalClientId,
+                currency: "USD",
+                intent: "capture",
+              }}
+            >
+              {items.length > 0 ? (
                 <div className="mt-6 space-y-3">
                   {isBookingValid ? (
-                    <PayPalScriptProvider
-                      options={{
-                        clientId: paypalClientId,
-                        currency: "USD",
-                        intent: "capture",
+                    <PayPalButtons
+                      style={{
+                        layout: "vertical",
+                        shape: "rect",
+                        label: "pay",
                       }}
-                    >
-                      <PayPalButtons
-                        style={{
-                          layout: "vertical",
-                          shape: "rect",
-                          label: "pay",
-                        }}
-                        createOrder={(_, actions) =>
-                          actions.order.create({
-                            intent: "CAPTURE",
-                            purchase_units: [
-                              {
-                                amount: {
-                                  currency_code: "USD",
-                                  value: adjustedTotal.toFixed(2),
-                                },
-                                description:
-                                  "Compra de tours y servicios en Roatan 3S Tours",
+                      fundingSource="card"
+                      createOrder={(_, actions) =>
+                        actions.order.create({
+                          intent: "CAPTURE",
+                          purchase_units: [
+                            {
+                              reference_id: bookingData.dni || "N/A",
+                              description: `Reserva de tours y servicios (${bookingData.attendees} persona${bookingData.attendees > 1 ? "s" : ""})`,
+                              amount: {
+                                currency_code: "USD",
+                                value: adjustedTotal.toFixed(2),
                               },
-                            ],
-                          })
-                        }
-                        onApprove={async (data, actions) => {
-                          if (!actions.order) return;
-                          const capturedOrder = await actions.order.capture();
-                          const payerEmail =
-                            capturedOrder.payer?.email_address ?? "";
-                          await notifyReceiptWebhook(
-                            capturedOrder.id ?? data.orderID,
-                            payerEmail,
-                          );
-                          clearCart();
-                          setPaymentMessage(
-                            "Pago aprobado correctamente. Te enviamos recibo por correo.",
-                          );
-                        }}
-                        onError={() => {
-                          setPaymentMessage(
-                            "Ocurrió un error con PayPal. Intenta nuevamente.",
-                          );
-                        }}
-                      />
-                    </PayPalScriptProvider>
+                            },
+                          ],
+                          payer: {
+                            email_address: bookingData.email,
+                            name: {
+                              given_name:
+                                bookingData.fullName.split(" ")[0] || "Cliente",
+                              surname:
+                                bookingData.fullName
+                                  .split(" ")
+                                  .slice(1)
+                                  .join(" ") || "",
+                            },
+                          },
+                          application_context: {
+                            user_action: "PAY_NOW",
+                            return_url: `${window.location.origin}/checkout`,
+                            cancel_url: `${window.location.origin}/checkout`,
+                          },
+                        })
+                      }
+                      onApprove={async (data, actions) => {
+                        if (!actions.order) return;
+                        const capturedOrder = await actions.order.capture();
+                        const payerEmail =
+                          capturedOrder.payer?.email_address ?? "";
+                        const receiptResult = await notifyReceiptWebhook(
+                          capturedOrder.id ?? data.orderID,
+                          payerEmail,
+                        );
+                        clearCart();
+                        setPaymentMessage(
+                          receiptResult?.ok
+                            ? "Pago aprobado correctamente. Te enviamos recibo por correo."
+                            : `Pago aprobado correctamente, pero el correo no pudo enviarse: ${receiptResult?.message ?? "Error desconocido."}`,
+                        );
+                      }}
+                      onError={() => {
+                        setPaymentMessage(
+                          "Ocurrió un error con PayPal. Intenta nuevamente.",
+                        );
+                      }}
+                    />
                   ) : (
                     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                       <p className="text-center text-sm font-medium text-amber-800">
@@ -403,14 +458,8 @@ export function CheckoutPage() {
                     Agrega productos al carrito para pagar.
                   </p>
                 </div>
-              )
-            ) : (
-              <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-center">
-                <p className="text-sm text-amber-800">
-                  El módulo de pagos está temporalmente deshabilitado.
-                </p>
-              </div>
-            )
+              )}
+            </PayPalScriptProvider>
           ) : (
             <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-center">
               <p className="text-sm text-amber-800">
